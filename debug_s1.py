@@ -103,7 +103,7 @@ for step in range(2000):
         grid = planner._build_local_grid(rx, ry, world_model)
         centre = planner.GRID_SIZE // 2
         gc_goal_raw = planner._world_to_grid(rx, ry, GOAL[0], GOAL[1])
-        _m = planner.INFLATE_RADIUS
+        _m = int(planner.HALF_EXTENT_CELLS + planner.ROBOT_RADIUS_CELLS) + 1
         gc_goal = (
             int(np.clip(gc_goal_raw[0], _m, planner.GRID_SIZE - 1 - _m)),
             int(np.clip(gc_goal_raw[1], _m, planner.GRID_SIZE - 1 - _m)),
@@ -114,7 +114,7 @@ for step in range(2000):
         print(f"  Path length: {len(path0)}")
         for i, cell in enumerate(path0[:30]):
             wx_c, wy_c = planner._grid_to_world(rx, ry, cell[0], cell[1])
-            marker = " ← lookahead" if i == min(20, len(path0)-1) else ""
+            marker = " <-- lookahead" if i == min(20, len(path0)-1) else ""
             print(f"  path[{i:2d}] = ({cell[0]:3d},{cell[1]:3d}) world=({wx_c:.2f},{wy_c:.2f}){marker}")
         if len(path0) > 30:
             print(f"  ... ({len(path0)-30} more cells)")

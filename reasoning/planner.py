@@ -39,10 +39,14 @@ class AStarPlanner(ReasoningLayer):
         Maximum yaw rate (rad/s).
     """
 
-    # Grid parameters (must match world_model entity inflation logic)
-    GRID_SIZE: int = 100          # cells
-    CELL_SIZE: float = 0.1        # metres per cell
-    INFLATE_RADIUS: int = 6       # cells to inflate around each obstacle (0.6 m clearance from centres)
+    # Grid parameters
+    GRID_SIZE: int = 100           # cells
+    CELL_SIZE: float = 0.1         # metres per cell
+    # Minkowski-sum inflation: treats each obstacle as a square of half-extent
+    # HALF_EXTENT_CELLS and expands by ROBOT_RADIUS_CELLS.  This correctly
+    # handles square obstacle corners (vs a pure circle which under-protects them).
+    HALF_EXTENT_CELLS: float = 3.0   # typical obstacle half-extent (0.3 m / 0.1 m)
+    ROBOT_RADIUS_CELLS: float = 3.0  # robot body radius + safety margin (≈0.27 m + 0.03 m)
 
     def __init__(
         self,
@@ -98,9 +102,8 @@ class AStarPlanner(ReasoningLayer):
         goal_gc = self._world_to_grid(rx, ry, gx_w, gy_w)
 
         # Clamp to an interior margin so that obstacle inflation from near-edge
-        # obstacles cannot block the proxy goal cell (the edge row/col can fall
-        # inside a 6-cell inflation zone, making A* return empty immediately).
-        _m = self.INFLATE_RADIUS
+        # obstacles cannot block the proxy goal cell.
+        _m = int(self.HALF_EXTENT_CELLS + self.ROBOT_RADIUS_CELLS) + 1  # = 7
         goal_gc = (
             int(np.clip(goal_gc[0], _m, self.GRID_SIZE - 1 - _m)),
             int(np.clip(goal_gc[1], _m, self.GRID_SIZE - 1 - _m)),
@@ -224,17 +227,21 @@ class AStarPlanner(ReasoningLayer):
             if not (0 <= gr < self.GRID_SIZE and 0 <= gcc < self.GRID_SIZE):
                 continue
 
-            # Circular inflation so diagonal clearance matches the radius exactly.
-            # (Square inflation would inflate by INFLATE_RADIUS*sqrt(2) along diagonals,
-            # which can block the robot's own cell when approaching corner-on.)
-            r_min = max(0, gr - self.INFLATE_RADIUS)
-            r_max = min(self.GRID_SIZE, gr + self.INFLATE_RADIUS + 1)
-            c_min = max(0, gcc - self.INFLATE_RADIUS)
-            c_max = min(self.GRID_SIZE, gcc + self.INFLATE_RADIUS + 1)
+            # Minkowski-sum inflation: treat the obstacle as a square of half-extent
+            # HALF_EXTENT_CELLS and expand by ROBOT_RADIUS_CELLS.  This correctly
+            # protects corners of square obstacles, where pure circular inflation from
+            # the centre underestimates the required clearance.
+            max_ext = int(self.HALF_EXTENT_CELLS + self.ROBOT_RADIUS_CELLS) + 1
+            r_min = max(0, gr - max_ext)
+            r_max = min(self.GRID_SIZE, gr + max_ext + 1)
+            c_min = max(0, gcc - max_ext)
+            c_max = min(self.GRID_SIZE, gcc + max_ext + 1)
             rows = np.arange(r_min, r_max)[:, None]
             cols = np.arange(c_min, c_max)[None, :]
-            in_circle = (rows - gr) ** 2 + (cols - gcc) ** 2 <= self.INFLATE_RADIUS ** 2
-            grid[r_min:r_max, c_min:c_max][in_circle] = 1.0
+            dr_c = np.maximum(np.abs(rows - gr) - self.HALF_EXTENT_CELLS, 0.0)
+            dc_c = np.maximum(np.abs(cols - gcc) - self.HALF_EXTENT_CELLS, 0.0)
+            in_obstacle = dr_c ** 2 + dc_c ** 2 <= self.ROBOT_RADIUS_CELLS ** 2
+            grid[r_min:r_max, c_min:c_max][in_obstacle] = 1.0
 
         # Always keep the robot's own cell traversable so A* can plan an escape
         # if the robot drifts inside an inflation zone due to physics settling.
