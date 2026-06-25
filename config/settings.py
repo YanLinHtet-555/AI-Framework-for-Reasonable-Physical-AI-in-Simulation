@@ -16,8 +16,8 @@ class SimConfig:
 
 @dataclass
 class AgentConfig:
-    max_linear_velocity: float = 2.0
-    max_angular_velocity: float = 1.0
+    max_linear_velocity: float = 3.0
+    max_angular_velocity: float = 4.0
     safety_distance_human: float = 1.5
     safety_distance_obstacle: float = 0.4
     uncertainty_threshold: float = 0.7

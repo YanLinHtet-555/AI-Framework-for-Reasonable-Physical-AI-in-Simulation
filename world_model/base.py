@@ -21,6 +21,7 @@ class EntityState:
     velocity: tuple[float, float, float] = (0.0, 0.0, 0.0)
     is_dynamic: bool = False
     last_seen: float = 0.0
+    yaw: float = 0.0
 
 
 class WorldModel:
@@ -40,12 +41,13 @@ class WorldModel:
         # Update obstacles from detected objects
         for obj in perception.objects:
             kind = EntityKind.HUMAN if obj.label == "person" else EntityKind.OBSTACLE
-            if obj.entity_id in self._entities:
-                prev = self._entities[obj.entity_id]
+            eid = obj.object_id
+            if eid in self._entities:
+                prev = self._entities[eid]
                 dt = now - prev.last_seen
                 vel = self._estimate_velocity(prev.position, obj.position, dt)
-                self._entities[obj.entity_id] = EntityState(
-                    entity_id=obj.entity_id,
+                self._entities[eid] = EntityState(
+                    entity_id=eid,
                     kind=kind,
                     position=obj.position,
                     velocity=vel,
@@ -53,8 +55,8 @@ class WorldModel:
                     last_seen=now,
                 )
             else:
-                self._entities[obj.entity_id] = EntityState(
-                    entity_id=obj.entity_id,
+                self._entities[eid] = EntityState(
+                    entity_id=eid,
                     kind=kind,
                     position=obj.position,
                     last_seen=now,
@@ -78,6 +80,7 @@ class WorldModel:
             kind=EntityKind.ROBOT,
             position=perception.robot_position,
             last_seen=now,
+            yaw=perception.robot_yaw,
         )
 
         # Evict stale entities

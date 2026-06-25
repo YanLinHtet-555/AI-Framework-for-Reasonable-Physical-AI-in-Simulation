@@ -18,10 +18,11 @@ class BasicWorld:
     def __init__(self, obstacle_specs: list | None = None):
         self.obstacle_specs = obstacle_specs if obstacle_specs is not None else self.DEFAULT_OBSTACLES
         self.obstacle_ids: list[int] = []
+        self.plane_id: int = -1
 
     def build(self, client_id: int):
         p.setAdditionalSearchPath(pybullet_data.getDataPath(), physicsClientId=client_id)
-        p.loadURDF("plane.urdf", physicsClientId=client_id)
+        self.plane_id = p.loadURDF("plane.urdf", physicsClientId=client_id)
 
         for pos, half_extents in self.obstacle_specs:
             col_id = p.createCollisionShape(

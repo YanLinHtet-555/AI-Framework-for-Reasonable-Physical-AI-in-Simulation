@@ -30,3 +30,19 @@ class Scenario(ABC):
     def is_success(self, env: SimulationEnvironment) -> bool:
         """Return True if the task was completed successfully."""
         ...
+
+    def update(self, env: SimulationEnvironment) -> None:
+        """Called each simulation step. Override for dynamic scenarios."""
+        pass
+
+    @property
+    def human_ids(self) -> list[int]:
+        return []
+
+    @property
+    def noise_std(self) -> float:
+        return 0.05
+
+    @property
+    def false_neg_rate(self) -> float:
+        return 0.0

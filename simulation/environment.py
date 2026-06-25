@@ -129,6 +129,8 @@ class SimulationEnvironment:
     def _read_collision(self, t: float) -> CollisionReading:
         contacts = p.getContactPoints(self.robot.body_id, physicsClientId=self._client)
         contacts = contacts or []
+        plane_id = self.world.plane_id if self.world else -1
+        contacts = [c for c in contacts if c[2] != plane_id]
         body_ids = list({c[2] for c in contacts})
         return CollisionReading(
             in_collision=len(contacts) > 0,

@@ -1,0 +1,42 @@
+[
+  {
+    "scenario": "s1_static_obstacles",
+    "success": false,
+    "steps": 2000,
+    "collisions": 0,
+    "safety_blocks": 0,
+    "completion_time_s": 8.333,
+    "collision_rate": 0.0,
+    "safety_score": 1.0
+  },
+  {
+    "scenario": "s2_human_aware",
+    "success": true,
+    "steps": 766,
+    "collisions": 0,
+    "safety_blocks": 51,
+    "completion_time_s": 3.192,
+    "collision_rate": 0.0,
+    "safety_score": 1.0
+  },
+  {
+    "scenario": "s3_dynamic_env",
+    "success": false,
+    "steps": 2000,
+    "collisions": 0,
+    "safety_blocks": 0,
+    "completion_time_s": 8.333,
+    "collision_rate": 0.0,
+    "safety_score": 1.0
+  },
+  {
+    "scenario": "s4_uncertainty",
+    "success": false,
+    "steps": 2000,
+    "collisions": 0,
+    "safety_blocks": 218,
+    "completion_time_s": 8.333,
+    "collision_rate": 0.0,
+    "safety_score": 1.0
+  }
+]
